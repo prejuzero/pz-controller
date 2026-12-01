@@ -262,6 +262,8 @@ export {
   revogarEventoDoCalendario,
   revogarFeriadoLocal,
   ROTAS_CALENDARIO,
+  ComarcasDoTribunal,
+  listarComarcasDoTribunal,
 } from './calendario/index.js';
 export {
   aprovarVersaoDaTabela,

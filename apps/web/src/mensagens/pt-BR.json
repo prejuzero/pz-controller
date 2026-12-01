@@ -418,7 +418,8 @@
       "emAndamento": "Importando os processos. Você pode fechar esta janela depois que terminar.",
       "concluida": "{criados, plural, one {# processo cadastrado} other {# processos cadastrados}}{jaExistiam, plural, =0 {} one {; # já existia} other {; # já existiam}}. Eles já estão no monitoramento.",
       "fechar": "Fechar"
-    }
+    },
+    "comarcaAjuda": "Escolha uma das comarcas da lista: assim os feriados municipais entram no cálculo."
   },
   "clientes": {
     "titulo": "Clientes",

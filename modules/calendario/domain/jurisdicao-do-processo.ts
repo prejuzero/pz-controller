@@ -81,3 +81,26 @@ export function jurisdicaoDoProcesso(local: LocalDoProcesso): JurisdicaoResolvid
     lacunas,
   };
 }
+
+/** "cruzeiro do sul" -> "Cruzeiro Do Sul" sem os conectivos em maiúscula ("Cruzeiro do Sul"). */
+function nomeParaExibir(normalizado: string): string {
+  const conectivos = new Set(['da', 'das', 'de', 'do', 'dos', 'e']);
+  return normalizado
+    .split(' ')
+    .map((p, i) => (i > 0 && conectivos.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
+    .join(' ');
+}
+
+/**
+ * Comarcas do cadastro territorial da curadoria nas UFs do tribunal, para sugerir no cadastro do
+ * processo: o nome escolhido casa com o município (e com os feriados municipais). Sem acento, como
+ * está no cadastro; a comparação ignora acento e caixa. Tribunal desconhecido: nenhuma.
+ */
+export function comarcasDoTribunal(sigla: string): string[] {
+  const tribunal = TRIBUNAIS.find((t) => t.sigla === sigla);
+  if (tribunal === undefined) return [];
+  return tribunal.ufs
+    .flatMap((uf) => Object.keys(MUNICIPIOS[uf] ?? {}))
+    .map(nomeParaExibir)
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}

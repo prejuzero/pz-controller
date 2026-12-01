@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from
 import {
   AprovarEventoDoCalendario,
   CadastrarFeriadoLocal,
+  comarcasDoTribunal,
   ConsultarCalendario,
   ConsultarDiasNaoUteis,
   ConsultarDiasNaoUteisDoProcesso,
@@ -28,8 +29,11 @@ import type {
   FeriadoLocal,
   FeriadosLocais,
   ResultadoDaImportacao,
+  ComarcasDoTribunal,
 } from '@pz/contracts';
 import type { Uuid } from '@pz/kernel';
+
+const ConsultaDeComarcas = z.object({ tribunal: z.string().min(2).max(10) });
 
 /** Quem age: token de dispositivo é app (o tipo exato do cliente entra com a HU49). */
 function autorDe(requisicao: RequisicaoAutenticada): AutorEmAcao {
@@ -173,6 +177,14 @@ export class CalendarioController {
     const r = await this.revogarLocal.executar(autorDe(requisicao), idDe(id));
     if (!r.ok) throw r.erro;
     return r.valor as FeriadoLocal;
+  }
+
+  /** Sugestões para o campo comarca do processo (cadastro territorial da curadoria). */
+  @Get('calendario/comarcas')
+  @RequerPermissao('processos:ler')
+  comarcas(@Query() consulta: unknown): ComarcasDoTribunal {
+    const { tribunal } = validar(ConsultaDeComarcas, consulta);
+    return { itens: comarcasDoTribunal(tribunal.toUpperCase()) };
   }
 
   @Get('calendario/dias-nao-uteis')

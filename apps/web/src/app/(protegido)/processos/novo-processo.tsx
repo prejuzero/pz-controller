@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useCadastrarProcesso } from '../../../api/hooks';
 import { detectarCnj, mascararCnj, situacaoCnj } from '../../../cnj';
 
+import { CampoComarca } from './campo-comarca';
 import { CaixaSigilo, CampoCliente } from './comum';
 
 /** Cadastro de processo pelo número CNJ (RF03); o tribunal é deduzido do número. */
@@ -108,13 +109,10 @@ function FormularioProcesso({ aoCadastrar }: { aoCadastrar: () => void }) {
             setOrgao(evento.target.value);
           }}
         />
-        <Campo
-          rotulo={t('comarca')}
-          maxLength={200}
-          value={comarca}
-          onChange={(evento) => {
-            setComarca(evento.target.value);
-          }}
+        <CampoComarca
+          tribunal={situacao.tipo === 'valido' ? (situacao.tribunal ?? null) : null}
+          valor={comarca}
+          aoMudar={setComarca}
         />
       </div>
       <CampoCliente valor={clienteId} aoMudar={setClienteId} />

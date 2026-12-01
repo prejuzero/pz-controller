@@ -146,6 +146,12 @@ function useMutacoesCalendario() {
 
 export const useCalendarioGlobal = (ano: number) =>
   useQuery(consultasCalendario(useApi()).global(ano));
+/** Sem tribunal (número ainda incompleto), não consulta. */
+export const useComarcas = (tribunal: string | null) =>
+  useQuery({
+    ...consultasCalendario(useApi()).comarcas(tribunal ?? ''),
+    enabled: tribunal !== null && tribunal !== '',
+  });
 export const useFeriadosLocais = (ano: number) =>
   useQuery(consultasCalendario(useApi()).locais(ano));
 export const useProporEvento = () => useMutation(useMutacoesCalendario().propor);

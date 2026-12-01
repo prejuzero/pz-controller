@@ -928,6 +928,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/calendario/comarcas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comarcas conhecidas do tribunal, para sugerir no cadastro do processo (casam com os feriados municipais). */
+        get: operations["listarComarcasDoTribunal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/calendario/dias-nao-uteis": {
         parameters: {
             query?: never;
@@ -2788,6 +2805,10 @@ export interface components {
         CodigoSegundoFator: {
             /** @description 6 dígitos do aplicativo ou um código de recuperação (XXXXX-XXXXX). */
             codigo: string;
+        };
+        ComarcasDoTribunal: {
+            /** @description Comarcas do cadastro territorial da curadoria nas UFs do tribunal, em ordem. */
+            itens: string[];
         };
         Compromisso: {
             /** Format: uuid */
@@ -8674,6 +8695,64 @@ export interface operations {
             };
             /** @description Limite de requisições excedido. */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Erro inesperado. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    listarComarcasDoTribunal: {
+        parameters: {
+            query: {
+                tribunal: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComarcasDoTribunal"];
+                };
+            };
+            /** @description Entrada inválida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Não autenticado. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Sem permissão. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

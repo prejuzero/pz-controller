@@ -276,7 +276,29 @@ export const consultarDiasNaoUteisDoProcesso = definirRota({
   erros: [404],
 });
 
+export const ComarcasDoTribunal = nomear(
+  'ComarcasDoTribunal',
+  z.object({
+    itens: z
+      .array(z.string())
+      .describe('Comarcas do cadastro territorial da curadoria nas UFs do tribunal, em ordem.'),
+  }),
+);
+export type ComarcasDoTribunal = z.infer<typeof ComarcasDoTribunal.esquema>;
+
+export const listarComarcasDoTribunal = definirRota({
+  id: 'listarComarcasDoTribunal',
+  metodo: 'get',
+  caminho: '/v1/calendario/comarcas',
+  resumo:
+    'Comarcas conhecidas do tribunal, para sugerir no cadastro do processo (casam com os feriados municipais).',
+  tag: 'calendario',
+  consulta: z.object({ tribunal: z.string().min(2).max(10) }),
+  resposta: { status: 200, corpo: ComarcasDoTribunal },
+});
+
 export const ROTAS_CALENDARIO = [
+  listarComarcasDoTribunal,
   listarCalendarioGlobal,
   proporEventoDoCalendario,
   aprovarEventoDoCalendario,

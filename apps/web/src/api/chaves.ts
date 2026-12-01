@@ -23,6 +23,7 @@ export const chaves = {
     todas: ['calendario'] as const,
     global: (ano: number) => [...chaves.calendario.todas, 'global', ano] as const,
     locais: (ano: number) => [...chaves.calendario.todas, 'locais', ano] as const,
+    comarcas: (tribunal: string) => [...chaves.calendario.todas, 'comarcas', tribunal] as const,
   },
   processos: {
     todas: ['processos'] as const,
