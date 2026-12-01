@@ -14,8 +14,8 @@
     "test:int": "vitest run --config vitest.int.config.ts"
   },
   "dependencies": {
-    "@nestjs/common": "12.4.0",
-    "@nestjs/core": "12.4.0",
+    "@nestjs/common": "12.5.0",
+    "@nestjs/core": "12.5.0",
     "@pz/adapter-anthropic": "workspace:*",
     "@pz/adapter-djen": "workspace:*",
     "@pz/adapter-gemini": "workspace:*",
@@ -48,7 +48,7 @@
     "@pz/saude": "workspace:*",
     "@pz/termos": "workspace:*",
     "@pz/webhooks": "workspace:*",
-    "bullmq": "6.7.2",
+    "bullmq": "6.7.10",
     "ioredis": "6.0.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
@@ -57,7 +57,7 @@
   "devDependencies": {
     "@nestjs/testing": "12.6.0",
     "@opentelemetry/api": "1.10.0",
-    "@opentelemetry/sdk-trace": "3.1.0",
+    "@opentelemetry/sdk-trace": "3.1.1",
     "@testcontainers/redis": "12.2.2",
     "@types/node": "24.19.2",
     "@vitest/coverage-v8": "5.1.1",
