@@ -15,6 +15,7 @@ import { FALHAS_PARA_ALERTAR_ALVO } from '../domain/fonte.js';
 import {
   AssinaturasPostgres,
   CapturaPostgres,
+  ExecucoesPostgres,
   LeituraDoStatusPostgres,
 } from './captura-postgres.js';
 
@@ -128,6 +129,7 @@ beforeAll(async () => {
       fonteRestabelecida: (f, n) => alertas.push(`fonte-restabelecida ${f} ${String(n)}`),
       alvoFalhando: (_id, n) => alertas.push(`alvo-falhando ${String(n)}`),
     },
+    new ExecucoesPostgres(),
   );
   const leitura = new LeituraDoStatusPostgres();
   status = (tenant) =>

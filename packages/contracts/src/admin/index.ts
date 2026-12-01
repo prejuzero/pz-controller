@@ -532,7 +532,78 @@ export const retirarRegraDeClassificacao = definirRota({
   erros: [404],
 });
 
+/** Painel da PrejuZero (PZ-373): cada execução da captura, sem acesso dos escritórios. */
+export const ExecucaoDaCaptura = nomear(
+  'ExecucaoDaCaptura',
+  z.object({
+    id: Uuid,
+    alvoId: Uuid,
+    tipo: z.enum(['oab', 'processo', 'nome']),
+    valor: z.string().describe('OAB (número/UF), processo (20 dígitos) ou nome monitorado.'),
+    origem: z.enum(['agendada', 'buscar-agora']),
+    rodada: z.string().nullable(),
+    janelaInicio: DataCivil,
+    janelaFim: DataCivil,
+    iniciadaEm: Instante,
+    concluidaEm: Instante,
+    situacao: z.enum(['entregue', 'ja-entregue', 'alvo-inexistente', 'falha']),
+    publicacoes: z.number().int().nonnegative().nullable(),
+    tenants: z.number().int().nonnegative().nullable(),
+    erro: z.string().nullable().describe('Mensagem do erro da fonte, só na falha.'),
+  }),
+);
+export type ExecucaoDaCaptura = z.infer<typeof ExecucaoDaCaptura.esquema>;
+
+export const ExecucoesDaCaptura = nomear('ExecucoesDaCaptura', pagina(ExecucaoDaCaptura.esquema));
+export type ExecucoesDaCaptura = z.infer<typeof ExecucoesDaCaptura.esquema>;
+
+export const AgendaDaCaptura = nomear(
+  'AgendaDaCaptura',
+  z.object({
+    fonte: z.object({
+      id: z.string(),
+      situacao: z.enum(['operacional', 'degradada']),
+      desde: Instante.nullable(),
+      proximaRodada: Instante.nullable(),
+    }),
+    alvosAtivos: z.number().int().nonnegative(),
+    alvosEmRecuo: z
+      .number()
+      .int()
+      .nonnegative()
+      .describe('Com falhas seguidas, à espera do recuo.'),
+    execucoesNasUltimas24h: z.number().int().nonnegative(),
+    falhasNasUltimas24h: z.number().int().nonnegative(),
+  }),
+);
+export type AgendaDaCaptura = z.infer<typeof AgendaDaCaptura.esquema>;
+
+export const listarExecucoesDaCaptura = definirRota({
+  id: 'listarExecucoesDaCaptura',
+  metodo: 'get',
+  caminho: '/v1/admin/captura/execucoes',
+  resumo: 'Execuções da captura, da mais nova para a mais antiga (painel da PrejuZero).',
+  tag: 'admin',
+  consulta: ConsultaPaginada.extend({
+    situacao: z.enum(['entregue', 'ja-entregue', 'alvo-inexistente', 'falha']).optional(),
+    origem: z.enum(['agendada', 'buscar-agora']).optional(),
+    valor: z.string().max(150).optional().describe('Parte da OAB, do processo ou do nome.'),
+  }),
+  resposta: { status: 200, corpo: ExecucoesDaCaptura },
+});
+
+export const consultarAgendaDaCaptura = definirRota({
+  id: 'consultarAgendaDaCaptura',
+  metodo: 'get',
+  caminho: '/v1/admin/captura/agenda',
+  resumo: 'Próxima rodada, alvos ativos e em recuo e o resumo das últimas 24 h.',
+  tag: 'admin',
+  resposta: { status: 200, corpo: AgendaDaCaptura },
+});
+
 export const ROTAS_ADMIN = [
+  listarExecucoesDaCaptura,
+  consultarAgendaDaCaptura,
   listarRegrasDeClassificacao,
   proporRegraDeClassificacao,
   ativarRegraDeClassificacao,

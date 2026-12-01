@@ -86,6 +86,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/captura/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Próxima rodada, alvos ativos e em recuo e o resumo das últimas 24 h. */
+        get: operations["consultarAgendaDaCaptura"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/captura/execucoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Execuções da captura, da mais nova para a mais antiga (painel da PrejuZero). */
+        get: operations["listarExecucoesDaCaptura"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/classificacoes/candidatos": {
         parameters: {
             query?: never;
@@ -2556,6 +2590,20 @@ export interface components {
                 };
             }[];
         };
+        AgendaDaCaptura: {
+            fonte: {
+                id: string;
+                /** @enum {string} */
+                situacao: "operacional" | "degradada";
+                desde: string | null;
+                proximaRodada: string | null;
+            };
+            alvosAtivos: number;
+            /** @description Com falhas seguidas, à espera do recuo. */
+            alvosEmRecuo: number;
+            execucoesNasUltimas24h: number;
+            falhasNasUltimas24h: number;
+        };
         AlteracaoDoCliente: {
             nome?: string;
             /** @description CPF ou CNPJ, com ou sem máscara. */
@@ -3158,6 +3206,37 @@ export interface components {
         };
         EventosDoCalendario: {
             itens: components["schemas"]["EventoDoCalendario"][];
+        };
+        ExecucoesDaCaptura: {
+            itens: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                alvoId: string;
+                /** @enum {string} */
+                tipo: "oab" | "processo" | "nome";
+                /** @description OAB (número/UF), processo (20 dígitos) ou nome monitorado. */
+                valor: string;
+                /** @enum {string} */
+                origem: "agendada" | "buscar-agora";
+                rodada: string | null;
+                /** Format: date */
+                janelaInicio: string;
+                /** Format: date */
+                janelaFim: string;
+                /** Format: date-time */
+                iniciadaEm: string;
+                /** Format: date-time */
+                concluidaEm: string;
+                /** @enum {string} */
+                situacao: "entregue" | "ja-entregue" | "alvo-inexistente" | "falha";
+                publicacoes: number | null;
+                tenants: number | null;
+                /** @description Mensagem do erro da fonte, só na falha. */
+                erro: string | null;
+            }[];
+            /** @description Nulo quando não há mais páginas. */
+            proximoCursor: string | null;
         };
         ExportacaoDeDados: {
             /** Format: uuid */
@@ -5199,6 +5278,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDaImportacao"];
+                };
+            };
+            /** @description Entrada inválida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Não autenticado. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Sem permissão. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Erro inesperado. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    consultarAgendaDaCaptura: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgendaDaCaptura"];
+                };
+            };
+            /** @description Não autenticado. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Sem permissão. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Erro inesperado. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    listarExecucoesDaCaptura: {
+        parameters: {
+            query?: {
+                /** @description Cursor devolvido na página anterior. */
+                cursor?: string;
+                /** @description Quantidade de itens por página. */
+                limite?: number;
+                situacao?: "entregue" | "ja-entregue" | "alvo-inexistente" | "falha";
+                origem?: "agendada" | "buscar-agora";
+                /** @description Parte da OAB, do processo ou do nome. */
+                valor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucoesDaCaptura"];
                 };
             };
             /** @description Entrada inválida. */

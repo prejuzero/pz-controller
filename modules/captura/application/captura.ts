@@ -16,9 +16,14 @@ import { alvoPrecisaDeAlerta, aposFalhaDaFonte, aposSucessoDaFonte } from '../do
 
 import type { JanelaDaCaptura, TipoDeAlvo } from '../domain/alvo.js';
 import type {
+  AgendaDaCaptura,
   AlertasDaCaptura,
   AlvoDevido,
   AlvoParaEntrega,
+  ExecucaoDaCaptura,
+  FiltroDasExecucoes,
+  LeituraDoPainel,
+  RegistroDeExecucoes,
   LeituraDoStatus,
   RepositorioDaBuscaAgora,
   RepositorioDaCaptura,
@@ -375,26 +380,57 @@ export class ExecutarCaptura<Transacao> {
     private readonly relogio: Clock,
     private readonly idDaFonte: string,
     private readonly alertas: AlertasDaCaptura,
+    private readonly execucoes: RegistroDeExecucoes<Transacao>,
   ) {}
 
   async executar(entrada: unknown): Promise<ResultadoDaCaptura> {
     const { alvoId, tipo, valor, inicio, fim, rodada } = EntradaDaCaptura.parse(entrada);
     const janela: JanelaDaCaptura = { inicio, fim };
+    const iniciadaEm = this.relogio.agora();
+    // Para o painel (PZ-373): cada consulta à fonte vira um registro, com o resultado.
+    const execucao = (
+      situacao: ExecucaoDaCaptura['situacao'],
+      extra: Partial<Pick<ExecucaoDaCaptura, 'publicacoes' | 'tenants' | 'erro'>> = {},
+    ): ExecucaoDaCaptura => ({
+      id: gerarUuidV7(this.relogio),
+      alvoId: alvoId as Uuid,
+      tipo,
+      valor,
+      origem: rodada?.startsWith('agora-') === true ? 'buscar-agora' : 'agendada',
+      rodada: rodada ?? null,
+      janela,
+      iniciadaEm,
+      concluidaEm: this.relogio.agora(),
+      situacao,
+      publicacoes: extra.publicacoes ?? null,
+      tenants: extra.tenants ?? null,
+      erro: extra.erro ?? null,
+    });
     let publicacoes: PublicacaoCapturada[];
     try {
       publicacoes = await this.#buscar(tipo, valor, janela);
     } catch (erro) {
-      await this.#registrarFalha(alvoId as Uuid, indicaDegradacao(erro));
+      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      await this.#registrarFalha(alvoId as Uuid, indicaDegradacao(erro), (tx) =>
+        this.execucoes.registrar(tx, execucao('falha', { erro: mensagem.slice(0, 500) })),
+      );
       throw erro;
     }
     const chave = chaveDaCaptura(alvoId, janela, rodada);
     const { resultado, antecipados } = await this.unidade.executar(async (tx) => {
       const antecipados = await this.#registrarSucessoDaFonte(tx);
       const alvo = await this.captura.travar(tx, alvoId as Uuid);
-      if (alvo === undefined)
+      if (alvo === undefined) {
+        await this.execucoes.registrar(tx, execucao('alvo-inexistente'));
         return { resultado: { situacao: 'alvo-inexistente' as const }, antecipados };
-      if (alvo.ultimaChave === chave)
+      }
+      if (alvo.ultimaChave === chave) {
+        await this.execucoes.registrar(
+          tx,
+          execucao('ja-entregue', { publicacoes: publicacoes.length }),
+        );
         return { resultado: { situacao: 'ja-entregue' as const }, antecipados };
+      }
       await this.outbox.gravar(tx, this.#eventos(alvo, janela, publicacoes));
       await this.captura.registrarSucesso(tx, alvo.id, this.relogio.agora(), janela, chave);
       const entregue: ResultadoDaCaptura = {
@@ -402,6 +438,10 @@ export class ExecutarCaptura<Transacao> {
         publicacoes: publicacoes.length,
         tenants: alvo.assinantes.length,
       };
+      await this.execucoes.registrar(
+        tx,
+        execucao('entregue', { publicacoes: entregue.publicacoes, tenants: entregue.tenants }),
+      );
       return { resultado: entregue, antecipados };
     });
     // Depois do commit: o alerta só sai se a mudança foi gravada.
@@ -449,9 +489,14 @@ export class ExecutarCaptura<Transacao> {
     return this.fonte.buscarPorOab(Oab.parse({ numero, uf }), janela);
   }
 
-  async #registrarFalha(alvoId: Uuid, daFonte: boolean): Promise<void> {
+  async #registrarFalha(
+    alvoId: Uuid,
+    daFonte: boolean,
+    registrarExecucao: (tx: Transacao) => Promise<void>,
+  ): Promise<void> {
     const agora = this.relogio.agora();
     const { falhasDoAlvo, fonte } = await this.unidade.executar(async (tx) => {
+      await registrarExecucao(tx);
       const fonte = daFonte ? await this.#registrarFalhaDaFonte(tx) : undefined;
       const alvo = await this.captura.travar(tx, alvoId);
       if (alvo === undefined) return { falhasDoAlvo: 0, fonte };
@@ -556,5 +601,56 @@ export class ConsultarStatusDaCaptura<Transacao> {
         };
       }),
     }));
+  }
+}
+
+export const LIMITE_DO_PAINEL = 50;
+
+const FiltroDoPainel = z
+  .object({
+    situacao: z.enum(['entregue', 'ja-entregue', 'alvo-inexistente', 'falha']).optional(),
+    origem: z.enum(['agendada', 'buscar-agora']).optional(),
+    valor: z.string().trim().min(1).max(150).optional(),
+    cursor: z.uuid().optional(),
+    limite: z.coerce.number().int().min(1).max(200).default(LIMITE_DO_PAINEL),
+  })
+  .strip();
+
+export interface PaginaDeExecucoes {
+  readonly itens: readonly ExecucaoDaCaptura[];
+  readonly proximoCursor: Uuid | null;
+}
+
+/**
+ * Painel da PrejuZero (PZ-373): toda execução da captura e o agendamento, para a administração da
+ * plataforma (a permissão é exigida na API). Só leitura.
+ */
+export class ConsultarPainelDaCaptura<Transacao> {
+  constructor(
+    private readonly unidade: UnidadeDeTrabalho<Transacao>,
+    private readonly leitura: LeituraDoPainel<Transacao>,
+    private readonly idDaFonte: string,
+    private readonly relogio: Clock,
+  ) {}
+
+  async execucoes(consulta: unknown): Promise<PaginaDeExecucoes | undefined> {
+    const f = FiltroDoPainel.safeParse(consulta);
+    if (!f.success) return undefined;
+    const filtro: FiltroDasExecucoes = {
+      limite: f.data.limite + 1,
+      ...(f.data.situacao === undefined ? {} : { situacao: f.data.situacao }),
+      ...(f.data.origem === undefined ? {} : { origem: f.data.origem }),
+      ...(f.data.valor === undefined ? {} : { valor: f.data.valor }),
+      ...(f.data.cursor === undefined ? {} : { depoisDe: f.data.cursor as Uuid }),
+    };
+    const lidas = await this.unidade.executar((tx) => this.leitura.execucoes(tx, filtro));
+    const itens = lidas.slice(0, f.data.limite);
+    const haMais = lidas.length > f.data.limite;
+    return { itens, proximoCursor: haMais ? (itens.at(-1)?.id ?? null) : null };
+  }
+
+  agenda(): Promise<AgendaDaCaptura> {
+    const desde = this.relogio.agora().maisMs(-24 * 3_600_000);
+    return this.unidade.executar((tx) => this.leitura.agenda(tx, this.idDaFonte, desde));
   }
 }

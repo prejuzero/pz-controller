@@ -45,6 +45,7 @@ import {
 import {
   AssinaturasPostgres,
   CapturaPostgres,
+  ExecucoesPostgres,
   ExecutarCaptura,
   ManterAssinaturas,
   PlanejarBuscaAgora,
@@ -996,6 +997,7 @@ export class WorkerModule {
             relogio,
             ambiente.CAPTURA_FONTE,
             alertasDaCaptura,
+            new ExecucoesPostgres(),
           ),
       },
       {

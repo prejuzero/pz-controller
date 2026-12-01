@@ -2,6 +2,8 @@ import type {
   AlvoDaBusca,
   AlvoDevido,
   AlvoParaEntrega,
+  ExecucaoDaCaptura,
+  RegistroDeExecucoes,
   RepositorioDaBuscaAgora,
   RepositorioDaCaptura,
   RepositorioDeAssinaturas,
@@ -28,8 +30,16 @@ export class CapturaEmMemoria
   implements
     RepositorioDeAssinaturas<TransacaoEmMemoria>,
     RepositorioDaCaptura<TransacaoEmMemoria>,
-    RepositorioDaBuscaAgora<TransacaoEmMemoria>
+    RepositorioDaBuscaAgora<TransacaoEmMemoria>,
+    RegistroDeExecucoes<TransacaoEmMemoria>
 {
+  readonly execucoes: ExecucaoDaCaptura[] = [];
+
+  registrar(_tx: TransacaoEmMemoria, execucao: ExecucaoDaCaptura) {
+    this.execucoes.push(execucao);
+    return Promise.resolve();
+  }
+
   readonly alvos = new Map<string, Alvo>();
   readonly assinaturas: { alvoId: Uuid; tenantId: Uuid; referencia: Uuid }[] = [];
   readonly fontes = new Map<string, EstadoDaFonte & { desde?: Instant }>();

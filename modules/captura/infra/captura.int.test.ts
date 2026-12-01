@@ -19,6 +19,8 @@ import {
   AssinaturasPostgres,
   BuscaAgoraPostgres,
   CapturaPostgres,
+  ExecucoesPostgres,
+  LeituraDoPainelPostgres,
   LeituraDoStatusPostgres,
 } from './captura-postgres.js';
 
@@ -102,6 +104,7 @@ beforeAll(async () => {
       fonteRestabelecida: () => undefined,
       alvoFalhando: () => undefined,
     },
+    new ExecucoesPostgres(),
   );
 }, 300_000);
 
@@ -236,5 +239,32 @@ describe('captura no PostgreSQL (HU17)', () => {
     expect(status.oabs.find((o) => o.oabId === oabId)?.buscaAgoraLiberadaEm?.paraIso()).toBe(
       '2026-10-07T12:05:00.000Z',
     );
+  });
+
+  it('painel (PZ-373): as execuções gravadas pelo worker e a agenda, lidas pela api', async () => {
+    const leitura = new LeituraDoPainelPostgres();
+    const noPlataforma = <T>(trabalho: (tx: Transacao) => Promise<T>) =>
+      noTenant(ESCRITORIO, trabalho);
+    const execucoes = await noPlataforma((tx) => leitura.execucoes(tx, { limite: 100 }));
+    expect(execucoes.length).toBeGreaterThan(0);
+    expect(execucoes.map((e) => e.situacao)).toContain('entregue');
+    expect(execucoes.map((e) => e.situacao)).toContain('falha');
+    const falhas = await noPlataforma((tx) =>
+      leitura.execucoes(tx, { limite: 100, situacao: 'falha', valor: '654321' }),
+    );
+    expect(falhas.every((e) => e.situacao === 'falha' && e.valor === '654321/RJ')).toBe(true);
+    const [primeira, segunda] = execucoes;
+    if (primeira === undefined || segunda === undefined) throw new Error('poucas execuções');
+    expect(
+      (await noPlataforma((tx) => leitura.execucoes(tx, { limite: 1, depoisDe: primeira.id })))[0]
+        ?.id,
+    ).toBe(segunda.id);
+    const agenda = await noPlataforma((tx) =>
+      leitura.agenda(tx, 'falsa', Instant.deIso('2000-01-01T00:00:00Z')),
+    );
+    expect(agenda.alvosAtivos).toBeGreaterThan(0);
+    expect(agenda.execucoesNasUltimas24h).toBe(execucoes.length);
+    // O escritório não grava no registro (só o worker, como sistema).
+    await expect(noTenant(ESCRITORIO, (tx) => tx.capturaExecucao.deleteMany({}))).rejects.toThrow();
   });
 });

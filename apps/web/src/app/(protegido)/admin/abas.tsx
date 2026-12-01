@@ -12,6 +12,7 @@ import { filtrarPermitidos } from '../../../permissoes';
 const ABAS = [
   { chave: 'tenants', href: '/admin', permissao: 'admin:tenants' },
   { chave: 'integracoes', href: '/admin/integracoes', permissao: 'admin:filas' },
+  { chave: 'captura', href: '/admin/captura', permissao: 'admin:filas' },
   { chave: 'rejeicoes', href: '/admin/rejeicoes', permissao: 'admin:tenants' },
   { chave: 'documentos', href: '/admin/documentos', permissao: 'admin:documentos-legais' },
   // Curadoria (HU13, HU15): telas próprias, para quem também é curador.
