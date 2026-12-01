@@ -14,9 +14,9 @@ export const CaminhoArquivo = z
   .min(1)
   .max(900)
   .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/, {
-    message: 'caminho inválido (segmentos simples, sem barra inicial)',
+    error: 'caminho inválido (segmentos simples, sem barra inicial)',
   })
-  .refine((caminho) => !caminho.split('/').includes('..'), { message: 'caminho com ..' });
+  .refine((caminho) => !caminho.split('/').includes('..'), { error: 'caminho com ..' });
 
 /** Chave completa no armazenamento: `<tenant>/<caminho>`. */
 export function chaveDoArquivo(tenantId: Uuid, caminho: string): string {

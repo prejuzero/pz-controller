@@ -67,7 +67,7 @@ export const EntradaDeAjuste = z
       a.tipoAto !== undefined ||
       a.ramo !== undefined ||
       a.dias !== undefined,
-    { message: 'Informe o que ajustar: ato, ramo, dias ou vencimento.' },
+    { error: 'Informe o que ajustar: ato, ramo, dias ou vencimento.' },
   );
 
 const validacao = (erro: z.ZodError) =>

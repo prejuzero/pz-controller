@@ -12,7 +12,7 @@ export const AnexoDeEmail = z
       .string()
       .min(1)
       .max(120)
-      .regex(/^[\w.-]+$/, { message: 'nome de arquivo simples' }),
+      .regex(/^[\w.-]+$/, { error: 'nome de arquivo simples' }),
     tipoMime: z.enum([
       'application/pdf',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -37,7 +37,7 @@ export const EmailCanonico = z
       .array(AnexoDeEmail)
       .max(3)
       .refine((a) => a.reduce((t, x) => t + x.conteudo.byteLength, 0) <= LIMITE_DOS_ANEXOS_BYTES, {
-        message: 'anexos acima de 10 MB',
+        error: 'anexos acima de 10 MB',
       })
       .optional(),
   })
