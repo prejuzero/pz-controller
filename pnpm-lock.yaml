@@ -206,10 +206,10 @@ importers:
     dependencies:
       '@bull-board/api':
         specifier: 9.13.1
-        version: 9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)
+        version: 9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)
       '@bull-board/fastify':
         specifier: 9.11.0
-        version: 9.11.0(bullmq@6.7.2)(typescript@6.0.3)
+        version: 9.11.0(bullmq@6.7.10)(typescript@6.0.3)
       '@nestjs/common':
         specifier: 12.5.0
         version: 12.5.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
@@ -313,8 +313,8 @@ importers:
         specifier: workspace:*
         version: link:../../modules/webhooks
       bullmq:
-        specifier: 6.7.2
-        version: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+        specifier: 6.7.10
+        version: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
       fastify:
         specifier: 5.12.8
         version: 5.12.8
@@ -552,7 +552,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 5.1.0
-        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/worker:
     dependencies:
@@ -659,8 +659,8 @@ importers:
         specifier: workspace:*
         version: link:../../modules/webhooks
       bullmq:
-        specifier: 6.7.2
-        version: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+        specifier: 6.7.10
+        version: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
       ioredis:
         specifier: 6.0.0
         version: 6.0.0(supports-color@10.2.2)
@@ -778,8 +778,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/kernel
       bullmq:
-        specifier: 6.7.2
-        version: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+        specifier: 6.7.10
+        version: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -7530,8 +7530,8 @@ packages:
     peerDependencies:
       bullmq: '>=6.0.0'
 
-  bullmq@6.7.2:
-    resolution: {integrity: sha512-JCoMvkTD9FAX8TY3qQXIkB+ybZYDpTqV09EshxwYjzn2oTdqagKUIF/GWjtYl9bahPO2DHm3sWjijFGHeIf6XQ==}
+  bullmq@6.7.10:
+    resolution: {integrity: sha512-Gd+z7bqpO2WeTtol8q01OpIf2kWLrVJcpvJGYsB8c/GeLZgeW6ezyeg4DIs7u8+LTJt1y8XMI2BPmIXlgFe7xg==}
     engines: {node: '>=14.18.0'}
     peerDependencies:
       bullmq-otel: '>=2.0.0'
@@ -7853,8 +7853,8 @@ packages:
     resolution: {integrity: sha512-piICUB6ei4IlTv1+653yq5+KoqfBYmj9bw6LqXoOneTMDXk5nM1qt12mFW1caG3LlJXEKW1Bp0WggEmIfQB34g==}
     engines: {node: '>= 14'}
 
-  cron-parser@5.10.3:
-    resolution: {integrity: sha512-Fwlmlgiyoj5e7XDCy5T3ueFd3imgt714k7xjAzhkOBUrUgQxWtsjS7kWSEN3efDX34bebxBJAmPoCSisHvjlpw==}
+  cron-parser@5.10.6:
+    resolution: {integrity: sha512-kpoxgQyveO1l29nw+FWdvmotyV7eOSzGHQpxiXOEZIDOjqO1iR6kfgJ0PVHTuV26uBemKq3ppzma7dHFAG7viw==}
     engines: {node: '>=18'}
 
   cross-spawn@7.0.6:
@@ -12777,30 +12777,30 @@ snapshots:
 
   '@borewit/text-codec@0.2.2': {}
 
-  '@bull-board/api@9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)':
+  '@bull-board/api@9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/ui': 9.11.0(bullmq@6.7.2)(typescript@6.0.3)
+      '@bull-board/ui': 9.11.0(bullmq@6.7.10)(typescript@6.0.3)
       redis-info: 3.1.0
       valibot: 1.5.0(typescript@6.0.3)
     optionalDependencies:
-      bullmq: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+      bullmq: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
     transitivePeerDependencies:
       - typescript
 
-  '@bull-board/api@9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)':
+  '@bull-board/api@9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/ui': 9.13.1(bullmq@6.7.2)(typescript@6.0.3)
+      '@bull-board/ui': 9.13.1(bullmq@6.7.10)(typescript@6.0.3)
       redis-info: 3.1.0
       valibot: 1.5.0(typescript@6.0.3)
     optionalDependencies:
-      bullmq: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+      bullmq: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
     transitivePeerDependencies:
       - typescript
 
-  '@bull-board/fastify@9.11.0(bullmq@6.7.2)(typescript@6.0.3)':
+  '@bull-board/fastify@9.11.0(bullmq@6.7.10)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)
-      '@bull-board/ui': 9.11.0(bullmq@6.7.2)(typescript@6.0.3)
+      '@bull-board/api': 9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)
+      '@bull-board/ui': 9.11.0(bullmq@6.7.10)(typescript@6.0.3)
       '@fastify/static': 10.1.11
       '@fastify/view': 12.0.1
       ejs: 6.0.1
@@ -12809,17 +12809,17 @@ snapshots:
       - bullmq
       - typescript
 
-  '@bull-board/ui@9.11.0(bullmq@6.7.2)(typescript@6.0.3)':
+  '@bull-board/ui@9.11.0(bullmq@6.7.10)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)
+      '@bull-board/api': 9.11.0(@bull-board/ui@9.11.0(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)
     transitivePeerDependencies:
       - bull
       - bullmq
       - typescript
 
-  '@bull-board/ui@9.13.1(bullmq@6.7.2)(typescript@6.0.3)':
+  '@bull-board/ui@9.13.1(bullmq@6.7.10)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.2)(typescript@6.0.3))(bullmq@6.7.2)(typescript@6.0.3)
+      '@bull-board/api': 9.13.1(@bull-board/ui@9.13.1(bullmq@6.7.10)(typescript@6.0.3))(bullmq@6.7.10)(typescript@6.0.3)
     transitivePeerDependencies:
       - bull
       - bullmq
@@ -16876,7 +16876,7 @@ snapshots:
       '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
       playwright: 1.65.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -16914,7 +16914,7 @@ snapshots:
       '@vitest/browser': 5.1.0(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.0)
       '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
       tinyrainbow: 3.2.0
-      vitest: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -16963,7 +16963,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
       ws: 8.22.0
     transitivePeerDependencies:
       - bufferutil
@@ -17538,22 +17538,22 @@ snapshots:
   buildcheck@0.0.7:
     optional: true
 
-  bullmq-otel@2.0.1(bullmq@6.7.2):
+  bullmq-otel@2.0.1(bullmq@6.7.10):
     dependencies:
       '@opentelemetry/api': 1.10.0
-      bullmq: 6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
+      bullmq: 6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1)
       tslib: 2.9.1
     optional: true
 
-  bullmq@6.7.2(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1):
+  bullmq@6.7.10(bullmq-otel@2.0.1)(ioredis@6.0.0(supports-color@10.2.2))(pg@8.23.1):
     dependencies:
-      cron-parser: 5.10.3
+      cron-parser: 5.10.6
       msgpackr: 2.1.4
       node-abort-controller: 3.1.1
       semver: 7.8.6
       tslib: 2.9.1
     optionalDependencies:
-      bullmq-otel: 2.0.1(bullmq@6.7.2)
+      bullmq-otel: 2.0.1(bullmq@6.7.10)
       ioredis: 6.0.0(supports-color@10.2.2)
       pg: 8.23.1
 
@@ -17852,7 +17852,7 @@ snapshots:
       crc-32: 1.2.2
       readable-stream: 4.7.0
 
-  cron-parser@5.10.3:
+  cron-parser@5.10.6:
     dependencies:
       luxon: 3.7.2
 
