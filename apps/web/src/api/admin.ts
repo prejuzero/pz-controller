@@ -1,4 +1,9 @@
-import { infiniteQueryOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  queryOptions,
+  type QueryClient,
+} from '@tanstack/react-query';
 
 import { chaves } from './chaves';
 import { exigir, type ClienteApi } from './cliente';
@@ -16,7 +21,38 @@ export interface AlteracaoDeAssinatura {
 const INTERVALO_MS = 30_000;
 
 /** Consultas e mutações da área do administrador (HU39). Os hooks em hooks.ts só repassam. */
+/** Filtros do painel da captura (PZ-373). */
+export interface FiltrosDaCaptura {
+  situacao?: 'entregue' | 'ja-entregue' | 'alvo-inexistente' | 'falha';
+  origem?: 'agendada' | 'buscar-agora';
+  valor?: string;
+}
+
 export const consultasAdmin = (api: ClienteApi) => ({
+  /** Execuções da captura (PZ-373), da mais nova para a mais antiga; atualiza sozinho. */
+  execucoesDaCaptura: (filtros: FiltrosDaCaptura) =>
+    infiniteQueryOptions({
+      queryKey: chaves.admin.execucoesDaCaptura(filtros),
+      initialPageParam: undefined as string | undefined,
+      queryFn: ({ pageParam, signal }) =>
+        exigir(
+          api.GET('/v1/admin/captura/execucoes', {
+            params: {
+              query: pageParam === undefined ? filtros : { ...filtros, cursor: pageParam },
+            },
+            signal,
+          }),
+        ),
+      getNextPageParam: (pagina) => pagina.proximoCursor ?? undefined,
+      placeholderData: keepPreviousData,
+      refetchInterval: INTERVALO_MS,
+    }),
+  agendaDaCaptura: () =>
+    queryOptions({
+      queryKey: chaves.admin.agendaDaCaptura(),
+      queryFn: ({ signal }) => exigir(api.GET('/v1/admin/captura/agenda', { signal })),
+      refetchInterval: INTERVALO_MS,
+    }),
   tenants: () =>
     infiniteQueryOptions({
       queryKey: chaves.admin.tenants(),

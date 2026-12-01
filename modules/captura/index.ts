@@ -4,6 +4,8 @@ export {
   EntradaDaCaptura,
   ExecutarCaptura,
   ManterAssinaturas,
+  ConsultarPainelDaCaptura,
+  LIMITE_DO_PAINEL,
   PlanejarBuscaAgora,
   PlanejarCaptura,
   PUBLICACOES_POR_EVENTO,
@@ -12,6 +14,7 @@ export {
 } from './application/captura.js';
 export type {
   AutorDaBusca,
+  PaginaDeExecucoes,
   CapturaPlanejada,
   OpcoesDaCaptura,
   ResultadoDaCaptura,
@@ -19,7 +22,12 @@ export type {
   StatusDaOabNoEscritorio,
 } from './application/captura.js';
 export type {
+  AgendaDaCaptura,
   AlertasDaCaptura,
+  ExecucaoDaCaptura,
+  FiltroDasExecucoes,
+  LeituraDoPainel,
+  RegistroDeExecucoes,
   AlvoDaBusca,
   AlvoDevido,
   LeituraDoStatus,
@@ -45,6 +53,8 @@ export {
   AssinaturasPostgres,
   BuscaAgoraPostgres,
   CapturaPostgres,
+  ExecucoesPostgres,
+  LeituraDoPainelPostgres,
   LeituraDoStatusPostgres,
 } from './infra/captura-postgres.js';
 export {

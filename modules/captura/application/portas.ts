@@ -88,6 +88,53 @@ export interface RepositorioDaCaptura<Transacao> {
   gravarProximaRodada(transacao: Transacao, fonte: string, quando: Instant | null): Promise<void>;
 }
 
+/** Uma execução da captura de um alvo (PZ-373), para o painel da PrejuZero. */
+export interface ExecucaoDaCaptura {
+  readonly id: Uuid;
+  readonly alvoId: Uuid;
+  readonly tipo: TipoDeAlvo;
+  readonly valor: string;
+  readonly origem: 'agendada' | 'buscar-agora';
+  readonly rodada: string | null;
+  readonly janela: JanelaDaCaptura;
+  readonly iniciadaEm: Instant;
+  readonly concluidaEm: Instant;
+  readonly situacao: 'entregue' | 'ja-entregue' | 'alvo-inexistente' | 'falha';
+  readonly publicacoes: number | null;
+  readonly tenants: number | null;
+  /** Mensagem do erro da fonte (sem teor); só na falha. */
+  readonly erro: string | null;
+}
+
+/** Porta: registro das execuções, global (papel sistema), só de inserção. */
+export interface RegistroDeExecucoes<Transacao> {
+  registrar(transacao: Transacao, execucao: ExecucaoDaCaptura): Promise<void>;
+}
+
+/** Filtro do painel das execuções; o cursor é o id da última lida (ordem: mais nova primeiro). */
+export interface FiltroDasExecucoes {
+  readonly situacao?: ExecucaoDaCaptura['situacao'];
+  readonly origem?: ExecucaoDaCaptura['origem'];
+  readonly valor?: string;
+  readonly depoisDe?: Uuid;
+  readonly limite: number;
+}
+
+/** Resumo do agendamento e dos alvos, para o painel. */
+export interface AgendaDaCaptura {
+  readonly fonte: SituacaoPublicaDaFonte;
+  readonly alvosAtivos: number;
+  readonly alvosEmRecuo: number;
+  readonly execucoesNasUltimas24h: number;
+  readonly falhasNasUltimas24h: number;
+}
+
+/** Porta: leitura do painel (a api lê as tabelas globais da captura). */
+export interface LeituraDoPainel<Transacao> {
+  execucoes(transacao: Transacao, filtro: FiltroDasExecucoes): Promise<ExecucaoDaCaptura[]>;
+  agenda(transacao: Transacao, fonte: string, desde: Instant): Promise<AgendaDaCaptura>;
+}
+
 /** Alvo de uma OAB do escritório, travado para o pedido de busca manual. */
 export interface AlvoDaBusca {
   readonly alvoId: Uuid;

@@ -74,7 +74,9 @@ import {
 } from '@pz/calendario';
 import {
   BuscaAgoraPostgres,
+  ConsultarPainelDaCaptura,
   ConsultarStatusDaCaptura,
+  LeituraDoPainelPostgres,
   LeituraDoStatusPostgres,
   SolicitarBuscaAgora,
 } from '@pz/captura';
@@ -302,6 +304,7 @@ import { ConferenciasController } from './cadastro/conferencias.controller.js';
 import { ProcessosController } from './cadastro/processos.controller.js';
 import { CalendarioController } from './calendario/calendario.controller.js';
 import { CapturaController } from './captura/captura.controller.js';
+import { PainelDaCapturaController } from './captura/painel.controller.js';
 import { CienciaController } from './ciencia/ciencia.controller.js';
 import { classificadorIaDoAmbiente } from './classificacao/ia.js';
 import { EquipeController } from './equipe/equipe.controller.js';
@@ -377,7 +380,7 @@ import type {
   RepositorioDeEventosGlobais,
   RepositorioDeFeriadosLocais,
 } from '@pz/calendario';
-import type { LeituraDoStatus, RepositorioDaBuscaAgora } from '@pz/captura';
+import type { LeituraDoPainel, LeituraDoStatus, RepositorioDaBuscaAgora } from '@pz/captura';
 import type { ClassificadorIa, ConsultaDaRevisaoManual } from '@pz/classificacao';
 import type { Transacao } from '@pz/db';
 import type {
@@ -508,6 +511,7 @@ export interface OpcoesApi {
     readonly unidade: UnidadeDeTrabalho<unknown>;
     readonly leitura: LeituraDoStatus<unknown>;
     readonly busca?: RepositorioDaBuscaAgora<unknown>;
+    readonly painel?: LeituraDoPainel<unknown>;
     readonly trilha?: TrilhaDeAuditoria<unknown>;
     readonly outbox?: Outbox<unknown>;
   };
@@ -2032,6 +2036,17 @@ export class AppModule {
           ),
       },
       {
+        provide: ConsultarPainelDaCaptura,
+        inject: [RELOGIO],
+        useFactory: (relogio: Clock) =>
+          new ConsultarPainelDaCaptura(
+            opcoes.statusDaCaptura?.unidade ?? recursos.banco,
+            opcoes.statusDaCaptura?.painel ?? new LeituraDoPainelPostgres(),
+            opcoes.ambiente.CAPTURA_FONTE,
+            relogio,
+          ),
+      },
+      {
         provide: SolicitarBuscaAgora,
         inject: [RELOGIO],
         useFactory: (relogio: Clock) =>
@@ -2279,6 +2294,7 @@ export class AppModule {
         CalendarioController,
         TabelaPrazosController,
         RamosDasClassesController,
+        PainelDaCapturaController,
         PrazosController,
         AtosDaTaxonomiaController,
         CompromissosController,

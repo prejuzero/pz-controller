@@ -10,7 +10,7 @@ import {
   SessoesEmMemoria,
   TentativasEmMemoria,
 } from '@pz/identidade';
-import { FixedClock, gerarUuidV7, Instant, OutboxEmMemoria } from '@pz/kernel';
+import { FixedClock, gerarUuidV7, Instant, LocalDate, OutboxEmMemoria } from '@pz/kernel';
 import { TabelaEmMemoria } from '@pz/prazos';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -118,6 +118,43 @@ beforeAll(async () => {
           ]),
       },
       busca: capturaDoEscritorio,
+      painel: {
+        execucoes: (_tx, filtro) =>
+          Promise.resolve(
+            filtro.situacao === 'entregue'
+              ? []
+              : [
+                  {
+                    id: ID,
+                    alvoId: ID,
+                    tipo: 'oab' as const,
+                    valor: '123456/SP',
+                    origem: 'agendada' as const,
+                    rodada: null,
+                    janela: { inicio: LocalDate.de(2026, 10, 6), fim: LocalDate.de(2026, 10, 7) },
+                    iniciadaEm: Instant.deIso('2026-10-07T10:00:00Z'),
+                    concluidaEm: Instant.deIso('2026-10-07T10:00:02Z'),
+                    situacao: 'falha' as const,
+                    publicacoes: null,
+                    tenants: null,
+                    erro: 'fora do ar',
+                  },
+                ],
+          ),
+        agenda: (_tx, fonte) =>
+          Promise.resolve({
+            fonte: {
+              id: fonte,
+              situacao: 'operacional' as const,
+              desde: null,
+              proximaRodada: null,
+            },
+            alvosAtivos: 1,
+            alvosEmRecuo: 1,
+            execucoesNasUltimas24h: 1,
+            falhasNasUltimas24h: 1,
+          }),
+      },
       trilha: { registrar: (_tx, e) => Promise.resolve(void auditados.push(e.tipo)) },
       outbox: pedidosDeBusca,
     },
@@ -190,6 +227,7 @@ beforeAll(async () => {
   await api.getHttpAdapter().getInstance().ready();
   await entrarComo('ana', 'curador', PLATAFORMA);
   await entrarComo('caio', 'advogado', ESCRITORIO);
+  await entrarComo('adm', 'admin_plataforma', PLATAFORMA);
 });
 
 afterAll(async () => {
@@ -299,5 +337,45 @@ describe('resumo da publicação por IA (HU62)', () => {
     expect((await pedir('caio', 'GET', `/v1/publicacoes/${gerarUuidV7()}/resumo`)).statusCode).toBe(
       404,
     );
+  });
+});
+
+describe('painel da captura (PZ-373)', () => {
+  it('a administração da plataforma vê execuções e agenda; o escritório não', async () => {
+    const execucoes = await pedir('adm', 'GET', '/v1/admin/captura/execucoes');
+    expect(execucoes.statusCode).toBe(200);
+    expect(execucoes.json()).toEqual({
+      itens: [
+        {
+          id: ID,
+          alvoId: ID,
+          tipo: 'oab',
+          valor: '123456/SP',
+          origem: 'agendada',
+          rodada: null,
+          janelaInicio: '2026-10-06',
+          janelaFim: '2026-10-07',
+          iniciadaEm: '2026-10-07T10:00:00.000Z',
+          concluidaEm: '2026-10-07T10:00:02.000Z',
+          situacao: 'falha',
+          publicacoes: null,
+          tenants: null,
+          erro: 'fora do ar',
+        },
+      ],
+      proximoCursor: null,
+    });
+    expect(
+      (await pedir('adm', 'GET', '/v1/admin/captura/execucoes?situacao=entregue')).json(),
+    ).toEqual({ itens: [], proximoCursor: null });
+    expect((await pedir('adm', 'GET', '/v1/admin/captura/execucoes?situacao=x')).statusCode).toBe(
+      400,
+    );
+    const agenda = await pedir('adm', 'GET', '/v1/admin/captura/agenda');
+    expect(agenda.json()).toMatchObject({
+      fonte: { id: 'djen', situacao: 'operacional', desde: null, proximaRodada: null },
+      alvosEmRecuo: 1,
+    });
+    expect((await pedir('caio', 'GET', '/v1/admin/captura/agenda')).statusCode).toBe(403);
   });
 });

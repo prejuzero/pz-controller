@@ -3,6 +3,7 @@ import { FixedClock, gerarUuidV7, Instant, LocalDate, OutboxEmMemoria } from '@p
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  ConsultarPainelDaCaptura,
   ConsultarStatusDaCaptura,
   ExecutarCaptura,
   ManterAssinaturas,
@@ -91,7 +92,16 @@ beforeEach(() => {
     fonte: 'falsa',
   });
   alertas = [];
-  executar = new ExecutarCaptura(outbox, repo, fonte, outbox, relogio, 'falsa', alertasFalsos());
+  executar = new ExecutarCaptura(
+    outbox,
+    repo,
+    fonte,
+    outbox,
+    relogio,
+    'falsa',
+    alertasFalsos(),
+    repo,
+  );
 });
 
 let rodadas = 0;
@@ -317,6 +327,7 @@ describe('saúde da fonte e recaptura (HU19)', () => {
       relogioProprio,
       'falsa',
       alertasFalsos(),
+      repo,
     );
     await emTx((tx) => manter.oabAdicionada(tx, oab(TENANT_A)));
     await emTx((tx) =>
@@ -557,5 +568,61 @@ describe('buscar agora', () => {
     expect(!inativo.ok && inativo.erro.codigo).toBe('oab-nao-monitorada');
     expect(await repo.alvoPorId(undefined as never, alvo.id)).toBeUndefined();
     await repo.registrarPedido(undefined as never, gerarUuidV7(), relogio.agora());
+  });
+});
+
+describe('painel das execuções (PZ-373)', () => {
+  it('cada execução vira um registro: entregue, já entregue, buscar agora e falha', async () => {
+    await emTx((tx) => manter.oabAdicionada(tx, oab(TENANT_A)));
+    const [plano] = await planejar.executar(rodada());
+    if (plano === undefined) throw new Error('sem plano');
+    await executar.executar(plano);
+    await executar.executar(plano);
+    await executar.executar({ ...plano, rodada: 'agora-evento' });
+    fonte.falhar = 'fora-do-ar';
+    await expect(executar.executar({ ...plano, rodada: rodada() })).rejects.toThrow();
+    expect(repo.execucoes.map((e) => [e.situacao, e.origem, e.publicacoes, e.tenants])).toEqual([
+      ['entregue', 'agendada', 1, 1],
+      ['ja-entregue', 'agendada', 1, null],
+      ['entregue', 'buscar-agora', 1, 1],
+      ['falha', 'agendada', null, null],
+    ]);
+    expect(repo.execucoes.at(-1)?.erro).toBe('fora do ar');
+    expect(repo.execucoes[0]).toMatchObject({ tipo: 'oab', valor: '123456/SP' });
+  });
+
+  it('pagina da mais nova para a mais antiga, com cursor; filtro inválido é recusado', async () => {
+    const ids = ['01a10e00-0000-7000-8000-0000000e0003', '01a10e00-0000-7000-8000-0000000e0002'];
+    const pedidos: unknown[] = [];
+    const painel = new ConsultarPainelDaCaptura(
+      outbox,
+      {
+        execucoes: (_tx, filtro) => {
+          pedidos.push(filtro);
+          return Promise.resolve(
+            ids.slice(0, filtro.limite).map((id) => ({ ...repo.execucoes[0], id }) as never),
+          );
+        },
+        agenda: (_tx, fonte, desde) =>
+          Promise.resolve({
+            fonte: { id: fonte, situacao: 'operacional', desde: null, proximaRodada: desde },
+            alvosAtivos: 2,
+            alvosEmRecuo: 0,
+            execucoesNasUltimas24h: 3,
+            falhasNasUltimas24h: 1,
+          }),
+      },
+      'falsa',
+      relogio,
+    );
+    const pagina = await painel.execucoes({ limite: '1', situacao: 'falha' });
+    expect(pagina?.itens.map((e) => e.id)).toEqual([ids[0]]);
+    expect(pagina?.proximoCursor).toBe(ids[0]);
+    expect(pedidos[0]).toMatchObject({ limite: 2, situacao: 'falha' });
+    expect((await painel.execucoes({}))?.proximoCursor).toBeNull();
+    expect(await painel.execucoes({ situacao: 'talvez' })).toBeUndefined();
+    const agenda = await painel.agenda();
+    expect(agenda).toMatchObject({ alvosAtivos: 2, falhasNasUltimas24h: 1 });
+    expect(agenda.fonte.proximaRodada?.paraIso()).toBe('2026-10-06T12:00:00.000Z');
   });
 });

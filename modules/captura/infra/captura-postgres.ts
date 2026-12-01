@@ -1,8 +1,13 @@
 import { Instant, LocalDate } from '@pz/kernel';
 
 import type {
+  AgendaDaCaptura,
   AlvoDaBusca,
   AlvoDevido,
+  ExecucaoDaCaptura,
+  FiltroDasExecucoes,
+  LeituraDoPainel,
+  RegistroDeExecucoes,
   AlvoParaEntrega,
   LeituraDoStatus,
   RepositorioDaBuscaAgora,
@@ -300,6 +305,89 @@ export class LeituraDoStatusPostgres implements LeituraDoStatus<Transacao> {
       situacao: linha?.situacao ?? 'operacional',
       desde: instante(linha?.desde ?? null),
       proximaRodada: instante(linha?.proximaRodada ?? null),
+    };
+  }
+}
+
+/** Execuções da captura (PZ-373): o worker grava como sistema, na transação do resultado. */
+export class ExecucoesPostgres implements RegistroDeExecucoes<Transacao> {
+  async registrar(tx: Transacao, e: ExecucaoDaCaptura): Promise<void> {
+    await tx.capturaExecucao.create({
+      data: {
+        id: e.id,
+        alvoId: e.alvoId,
+        tipo: e.tipo,
+        valor: e.valor,
+        origem: e.origem,
+        rodada: e.rodada,
+        janelaInicio: paraData(e.janela.inicio),
+        janelaFim: paraData(e.janela.fim),
+        iniciadaEm: new Date(e.iniciadaEm.epochMs),
+        concluidaEm: new Date(e.concluidaEm.epochMs),
+        situacao: e.situacao,
+        publicacoes: e.publicacoes,
+        tenants: e.tenants,
+        erro: e.erro,
+      },
+    });
+  }
+}
+
+/** Leitura do painel da PrejuZero (api): tabelas globais da captura. */
+export class LeituraDoPainelPostgres implements LeituraDoPainel<Transacao> {
+  async execucoes(tx: Transacao, f: FiltroDasExecucoes): Promise<ExecucaoDaCaptura[]> {
+    const linhas = await tx.capturaExecucao.findMany({
+      where: {
+        ...(f.situacao === undefined ? {} : { situacao: f.situacao }),
+        ...(f.origem === undefined ? {} : { origem: f.origem }),
+        ...(f.valor === undefined ? {} : { valor: { contains: f.valor.toUpperCase() } }),
+        // UUIDv7: o id cresce com o tempo, então serve de cursor (mais nova primeiro).
+        ...(f.depoisDe === undefined ? {} : { id: { lt: f.depoisDe } }),
+      },
+      orderBy: { id: 'desc' },
+      take: f.limite,
+    });
+    return linhas.map((l) => ({
+      id: l.id as Uuid,
+      alvoId: l.alvoId as Uuid,
+      tipo: l.tipo,
+      valor: l.valor,
+      origem: l.origem as ExecucaoDaCaptura['origem'],
+      rodada: l.rodada,
+      janela: { inicio: deData(l.janelaInicio), fim: deData(l.janelaFim) },
+      iniciadaEm: Instant.deEpochMs(l.iniciadaEm.getTime()),
+      concluidaEm: Instant.deEpochMs(l.concluidaEm.getTime()),
+      situacao: l.situacao as ExecucaoDaCaptura['situacao'],
+      publicacoes: l.publicacoes,
+      tenants: l.tenants,
+      erro: l.erro,
+    }));
+  }
+
+  async agenda(tx: Transacao, fonte: string, desde: Instant): Promise<AgendaDaCaptura> {
+    const ativos = { ativo: true, assinantes: { some: {} } } as const;
+    const quando = new Date(desde.epochMs);
+    const [linhaDaFonte, alvosAtivos, alvosEmRecuo, execucoes, falhas] = await Promise.all([
+      tx.fonteCaptura.findUnique({
+        where: { id: fonte },
+        select: { situacao: true, desde: true, proximaRodada: true },
+      }),
+      tx.alvoMonitoramento.count({ where: ativos }),
+      tx.alvoMonitoramento.count({ where: { ...ativos, falhasConsecutivas: { gt: 0 } } }),
+      tx.capturaExecucao.count({ where: { iniciadaEm: { gte: quando } } }),
+      tx.capturaExecucao.count({ where: { iniciadaEm: { gte: quando }, situacao: 'falha' } }),
+    ]);
+    return {
+      fonte: {
+        id: fonte,
+        situacao: linhaDaFonte?.situacao ?? 'operacional',
+        desde: instante(linhaDaFonte?.desde ?? null),
+        proximaRodada: instante(linhaDaFonte?.proximaRodada ?? null),
+      },
+      alvosAtivos,
+      alvosEmRecuo,
+      execucoesNasUltimas24h: execucoes,
+      falhasNasUltimas24h: falhas,
     };
   }
 }

@@ -65,6 +65,9 @@ export const chaves = {
     integracoes: () => [...chaves.admin.todas, 'integracoes'] as const,
     filas: () => [...chaves.admin.todas, 'filas'] as const,
     rejeicoes: () => [...chaves.admin.todas, 'rejeicoes'] as const,
+    execucoesDaCaptura: (filtros: object) =>
+      [...chaves.admin.todas, 'execucoesDaCaptura', filtros] as const,
+    agendaDaCaptura: () => [...chaves.admin.todas, 'agendaDaCaptura'] as const,
   },
   captura: {
     todas: ['captura'] as const,

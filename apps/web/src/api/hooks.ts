@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 
 import { permite, type Exigencia } from '../permissoes';
 
-import { consultasAdmin, mutacoesAdmin } from './admin';
+import { consultasAdmin, mutacoesAdmin, type FiltrosDaCaptura } from './admin';
 import { consultasBusca, type FiltrosDaTela } from './busca';
 import { consultasCadastro, mutacoesCadastro } from './cadastro';
 import { consultasCalendario, mutacoesCalendario } from './calendario';
@@ -233,6 +233,9 @@ function useMutacoesAdmin() {
 export const useTenants = () => useInfiniteQuery(consultasAdmin(useApi()).tenants());
 export const useIntegracoes = () => useQuery(consultasAdmin(useApi()).integracoes());
 export const useResumoDasFilas = () => useQuery(consultasAdmin(useApi()).filas());
+export const useExecucoesDaCaptura = (filtros: FiltrosDaCaptura) =>
+  useInfiniteQuery(consultasAdmin(useApi()).execucoesDaCaptura(filtros));
+export const useAgendaDaCaptura = () => useQuery(consultasAdmin(useApi()).agendaDaCaptura());
 export const useRejeicoesDeEmail = () => useInfiniteQuery(consultasAdmin(useApi()).rejeicoes());
 export const useAlterarAssinatura = () => useMutation(useMutacoesAdmin().alterarAssinatura);
 export const useSuspenderTenant = () => useMutation(useMutacoesAdmin().suspender);

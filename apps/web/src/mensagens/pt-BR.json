@@ -716,7 +716,8 @@
       "rejeicoes": "E-mails rejeitados",
       "calendario": "Calendário forense",
       "tabelaPrazos": "Tabela de prazos",
-      "documentos": "Documentos legais"
+      "documentos": "Documentos legais",
+      "captura": "Captura"
     },
     "tenants": {
       "titulo": "Escritórios",
@@ -833,6 +834,58 @@
         "publicadoEm": "Publicado em",
         "resumo": "O que mudou"
       }
+    },
+    "captura": {
+      "titulo": "Execuções da captura",
+      "descricao": "Toda busca de publicações executada pela captura (agendada ou pedida pelo escritório), com a janela consultada, o resultado e o erro da fonte. Só a administração da PrejuZero vê esta tela.",
+      "agenda": {
+        "fonte": "Fonte (DJEN)",
+        "proximaRodada": "Próxima rodada",
+        "alvosAtivos": "Alvos ativos",
+        "alvosEmRecuo": "Alvos em recuo",
+        "execucoes24h": "Execuções (24 h)",
+        "falhas24h": "Falhas (24 h)"
+      },
+      "fonte": {
+        "operacional": "Operacional",
+        "degradada": "Degradada"
+      },
+      "filtros": {
+        "situacao": "Situação",
+        "origem": "Origem",
+        "valor": "OAB, processo ou nome"
+      },
+      "colunas": {
+        "iniciadaEm": "Início",
+        "alvo": "Alvo",
+        "origem": "Origem",
+        "janela": "Janela",
+        "situacao": "Situação",
+        "publicacoes": "Publicações",
+        "tenants": "Escritórios",
+        "duracao": "Duração",
+        "erro": "Erro"
+      },
+      "tipos": {
+        "oab": "OAB",
+        "processo": "Processo",
+        "nome": "Nome"
+      },
+      "origens": {
+        "agendada": "Agendada",
+        "buscar-agora": "Buscar agora"
+      },
+      "situacoes": {
+        "entregue": "Entregue",
+        "ja-entregue": "Já entregue",
+        "alvo-inexistente": "Alvo removido",
+        "falha": "Falha"
+      },
+      "segundos": "{segundos} s",
+      "vazio": "Nenhuma execução registrada.",
+      "carregarMais": "Carregar mais",
+      "janelaDe": "{inicio} a {fim}",
+      "alvoDe": "{tipo} {valor}"
     }
   },
   "prazos": {

@@ -1566,3 +1566,26 @@ model RamoDaClasse {
   @@unique([classe, versao])
   @@map("ramo_da_classe")
 }
+
+/// Execuções da captura (PZ-373): painel da PrejuZero; global, gravado pelo worker.
+model CapturaExecucao {
+  id           String   @id @db.Uuid
+  alvoId       String   @map("alvo_id") @db.Uuid
+  tipo         TipoAlvo
+  valor        String
+  origem       String
+  rodada       String?
+  janelaInicio DateTime @map("janela_inicio") @db.Date
+  janelaFim    DateTime @map("janela_fim") @db.Date
+  iniciadaEm   DateTime @map("iniciada_em") @db.Timestamptz(6)
+  concluidaEm  DateTime @map("concluida_em") @db.Timestamptz(6)
+  situacao     String
+  publicacoes  Int?
+  tenants      Int?
+  erro         String?
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(6)
+
+  @@index([iniciadaEm(sort: Desc), id(sort: Desc)], map: "captura_execucao_iniciada_idx")
+  @@index([alvoId, iniciadaEm(sort: Desc)], map: "captura_execucao_alvo_idx")
+  @@map("captura_execucao")
+}
