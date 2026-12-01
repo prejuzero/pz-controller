@@ -2,7 +2,11 @@ import { TRIBUNAIS } from '@pz/kernel';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { jurisdicaoDoProcesso, normalizarMunicipio } from './jurisdicao-do-processo.js';
+import {
+  comarcasDoTribunal,
+  jurisdicaoDoProcesso,
+  normalizarMunicipio,
+} from './jurisdicao-do-processo.js';
 
 const deUmaUf = TRIBUNAIS.filter((t) => t.ufs.length === 1);
 const deVariasUfs = TRIBUNAIS.filter((t) => t.ufs.length > 1);
@@ -90,5 +94,16 @@ describe('jurisdicaoDoProcesso (HU13)', () => {
   it('normaliza como o gerador da carga', () => {
     expect(normalizarMunicipio('  Vara do Trabalho de São   José ')).toBe('sao jose');
     expect(normalizarMunicipio('Foro de Itaúna')).toBe('itauna');
+  });
+});
+
+describe('comarcas sugeridas no cadastro do processo', () => {
+  it('as do cadastro territorial nas UFs do tribunal, em ordem; casam com a jurisdição', () => {
+    const doAcre = comarcasDoTribunal('TJAC');
+    expect(doAcre).toContain('Cruzeiro do Sul');
+    expect([...doAcre].sort((a, b) => a.localeCompare(b, 'pt-BR'))).toEqual(doAcre);
+    expect(comarcasDoTribunal('TJXX')).toEqual([]);
+    const j = jurisdicaoDoProcesso({ tribunal: 'TJAC', comarca: 'Cruzeiro do Sul' });
+    expect(j.lacunas).not.toContain('municipio');
   });
 });

@@ -23,6 +23,14 @@ export function periodoDoAno(ano: number): { inicio: string; fim: string } {
 
 /** Consultas e mutações do calendário forense (HU13). Os hooks em hooks.ts só as repassam. */
 export const consultasCalendario = (api: ClienteApi) => ({
+  /** Comarcas do cadastro territorial para sugerir no processo (não mudam: cache longo). */
+  comarcas: (tribunal: string) =>
+    queryOptions({
+      queryKey: chaves.calendario.comarcas(tribunal),
+      queryFn: ({ signal }) =>
+        exigir(api.GET('/v1/calendario/comarcas', { params: { query: { tribunal } }, signal })),
+      staleTime: Infinity,
+    }),
   global: (ano: number) =>
     queryOptions({
       queryKey: chaves.calendario.global(ano),

@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import { useAlterarCobertura, useAtualizarProcesso, useProcesso } from '../../../../api/hooks';
 import { SePermitido } from '../../_casca/se-permitido';
 import { RegistrarConferencia } from '../../conferencias/registrar-conferencia';
+import { CampoComarca } from '../campo-comarca';
 import {
   CaixaSigilo,
   CampoCliente,
@@ -191,14 +192,7 @@ function EditarProcesso({ processo }: { processo: ProcessoDoTenant }) {
             setOrgao(evento.target.value);
           }}
         />
-        <Campo
-          rotulo={t('comarca')}
-          maxLength={200}
-          value={comarca}
-          onChange={(evento) => {
-            setComarca(evento.target.value);
-          }}
-        />
+        <CampoComarca tribunal={processo.tribunal} valor={comarca} aoMudar={setComarca} />
         <CampoCliente valor={clienteId} aoMudar={setClienteId} />
         <CaixaSigilo marcado={sigiloso} aoMudar={setSigiloso} />
         <Botao type="submit" carregando={atualizar.isPending} className="justify-self-end">

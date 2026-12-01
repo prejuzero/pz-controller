@@ -4881,6 +4881,79 @@
         }
       }
     },
+    "/v1/calendario/comarcas": {
+      "get": {
+        "operationId": "listarComarcasDoTribunal",
+        "summary": "Comarcas conhecidas do tribunal, para sugerir no cadastro do processo (casam com os feriados municipais).",
+        "tags": [
+          "calendario"
+        ],
+        "parameters": [
+          {
+            "name": "tribunal",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComarcasDoTribunal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/calendario/dias-nao-uteis": {
       "get": {
         "operationId": "consultarDiasNaoUteis",
@@ -15020,6 +15093,22 @@
         },
         "required": [
           "codigo"
+        ],
+        "additionalProperties": false
+      },
+      "ComarcasDoTribunal": {
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comarcas do cadastro territorial da curadoria nas UFs do tribunal, em ordem."
+          }
+        },
+        "required": [
+          "itens"
         ],
         "additionalProperties": false
       },
