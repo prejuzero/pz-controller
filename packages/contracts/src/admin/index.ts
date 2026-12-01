@@ -137,7 +137,7 @@ export const PedidoDeAssinatura = nomear(
       situacaoAssinatura: SituacaoAssinatura.esquema.optional(),
     })
     .refine((p) => p.plano !== undefined || p.situacaoAssinatura !== undefined, {
-      message: 'Informe o plano ou a situação da assinatura.',
+      error: 'Informe o plano ou a situação da assinatura.',
     }),
 );
 export type PedidoDeAssinatura = z.infer<typeof PedidoDeAssinatura.esquema>;

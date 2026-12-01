@@ -34,7 +34,7 @@ const Periodo = z
   })
   .strict()
   .refine((p) => p.atalho === undefined || (p.de === undefined && p.ate === undefined), {
-    message: 'Use o atalho ou o intervalo, não os dois.',
+    error: 'Use o atalho ou o intervalo, não os dois.',
   });
 
 /**

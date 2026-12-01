@@ -3,12 +3,12 @@ import { z } from 'zod';
 
 /** Data jurídica (sem hora) no modelo canônico: sempre `LocalDate`, nunca `Date` (ADR-013). */
 export const DataJuridica = z.custom<LocalDate>((valor) => valor instanceof LocalDate, {
-  message: 'esperado LocalDate',
+  error: 'esperado LocalDate',
 });
 
 /** Instante no modelo canônico: sempre `Instant` (UTC). */
 export const Instante = z.custom<Instant>((valor) => valor instanceof Instant, {
-  message: 'esperado Instant',
+  error: 'esperado Instant',
 });
 
 export const UFS = [
@@ -59,7 +59,7 @@ export const JanelaDeBusca = z
   .object({ inicio: DataJuridica, fim: DataJuridica })
   .strict()
   .refine((janela) => !janela.fim.ehAntesDe(janela.inicio), {
-    message: 'o fim da janela não pode ser anterior ao início',
+    error: 'o fim da janela não pode ser anterior ao início',
   });
 export type JanelaDeBusca = z.infer<typeof JanelaDeBusca>;
 

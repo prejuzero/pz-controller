@@ -66,6 +66,10 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-imports': 'error',
       // Módulos do NestJS são classes só com decorator (@Module), o padrão do framework.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      // Nova no strictTypeChecked do typescript-eslint 8.73 (01/12/2026): o NestJS tipa as opções
+      // de inicialização como classe e espera objeto literal, e os testes usam dublês estruturais
+      // dos casos de uso. Fica desligada como antes da atualização; adotar é a pendência PZ-378.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
       // Desativar uma regra exige justificativa na mesma linha (CLAUDE.md, seção 3).
       '@eslint-community/eslint-comments/require-description': 'error',
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
