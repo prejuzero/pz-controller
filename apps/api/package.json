@@ -15,9 +15,9 @@
   "dependencies": {
     "@bull-board/api": "9.13.1",
     "@bull-board/fastify": "9.13.1",
-    "@nestjs/common": "12.5.0",
-    "@nestjs/core": "12.5.0",
-    "@nestjs/platform-fastify": "12.5.0",
+    "@nestjs/common": "12.6.3",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-fastify": "12.6.3",
     "@pz/adapter-anthropic": "workspace:*",
     "@pz/adapter-gemini": "workspace:*",
     "@pz/adapter-openai": "workspace:*",
